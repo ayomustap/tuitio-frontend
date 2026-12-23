@@ -29,6 +29,14 @@ function Spinner() {
   );
 }
 
+/**
+ * Shows a transaction hash, explorer link, and indexer confirmation status.
+ *
+ * @param props.hash - Transaction hash.
+ * @param props.confirm - Polls until the indexed read model reflects the write; omit to skip polling.
+ * @param props.onIndexed - Called once when `confirm()` first returns true.
+ * @remarks Phase text accompanies the spinner; link opens in a new tab with `rel="noreferrer"`.
+ */
 export function TxResult({
   hash,
   confirm,

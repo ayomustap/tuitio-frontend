@@ -20,6 +20,12 @@ import { GrantRowView } from "./GrantRowView";
 import { SearchInput } from "./SearchInput";
 import { useTokenMetadata } from "./useTokenMetadata";
 
+/**
+ * Filterable, sortable, searchable grants list.
+ *
+ * @param props.initialGrants - Rows from the server page used as initial state.
+ * @remarks Debounce is 300 ms; sort defaults to "newest".
+ */
 export function GrantsList({ initialGrants }: { initialGrants: Grant[] }) {
   const [search, setSearch] = useState("");
   const [sponsor, setSponsor] = useState("");

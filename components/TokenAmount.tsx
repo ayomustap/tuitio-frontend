@@ -20,6 +20,13 @@ function colorForSymbol(symbol: string): string {
   return `hsl(${hash % 360} 65% 55%)`;
 }
 
+/**
+ * Small coloured token badge showing the ticker's first letter.
+ *
+ * @param props.symbol - Token ticker.
+ * @param props.className - Size and utility classes. Defaults to `"h-3.5 w-3.5"`.
+ * @remarks Decorative (`aria-hidden`); always pair with visible symbol text.
+ */
 export function TokenLogo({
   symbol,
   className = "h-3.5 w-3.5",
@@ -40,6 +47,11 @@ export function TokenLogo({
   );
 }
 
+/**
+ * Token logo plus monospace ticker.
+ *
+ * @param props.metadata - Token metadata supplying the symbol.
+ */
 export function TokenSymbol({
   metadata,
 }: {
@@ -53,6 +65,13 @@ export function TokenSymbol({
   );
 }
 
+/**
+ * Formats a smallest-unit amount with the token's logo and symbol.
+ *
+ * @param props.amount - Smallest-unit integer amount.
+ * @param props.metadata - Token symbol and decimals.
+ * @param props.className - Optional extra classes.
+ */
 export function TokenAmount({
   amount,
   metadata,

@@ -9,6 +9,11 @@ import { useDebouncedValue } from "@/lib/useDebouncedValue";
 import { grantMatches } from "@/lib/search";
 import { formatTokenTotals } from "@/lib/token";
 
+/**
+ * Sponsor portfolio with totals, open claims, search, and dispute countdowns.
+ *
+ * @remarks Search is debounced by 300 ms; empty states are plain text.
+ */
 export function SponsorPortfolio() {
   const { address, connect, connecting } = useWallet();
   const { rows, error } = useRoleGrants("sponsor", address);

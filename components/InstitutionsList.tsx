@@ -19,6 +19,12 @@ const STATUS_STYLE: Record<string, string> = {
   suspended: "bg-red-500/15 text-red-300",
 };
 
+/**
+ * Searchable list of registered institutions with status badges.
+ *
+ * @param props.institutions - Full list from the server page.
+ * @remarks Search is debounced by 300 ms; status badges show text, not only colour.
+ */
 export function InstitutionsList({ institutions }: { institutions: Institution[] }) {
   const [query, setQuery] = useState("");
   const debounced = useDebouncedValue(query, 300);

@@ -24,6 +24,12 @@ interface CompletedSweep extends SweepSummary {
   submittedIds: number[];
 }
 
+/**
+ * Permissionless button that settles due terms in batches of up to 20.
+ *
+ * @param props.initialDueGrantIds - Grant IDs known to be due; refreshed on mount.
+ * @remarks Native buttons announce progress in text; explorer links use `rel="noreferrer"`.
+ */
 export function SweepDueButton({
   initialDueGrantIds = [],
 }: {

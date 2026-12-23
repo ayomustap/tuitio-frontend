@@ -13,6 +13,14 @@ import { env } from "@/lib/env";
 import { tokenInputStep, toSmallestUnit } from "@/lib/token";
 import { TokenAmount } from "./TokenAmount";
 
+/**
+ * Sponsor form that funds a new grant through the escrow contract.
+ *
+ * Loads verified institutions, shows the total commitment, and requires a
+ * connected Freighter wallet. Defaults: 50 per term, 3 terms.
+ *
+ * @remarks Inputs have visible labels; submit button announces pending state.
+ */
 export function CreateGrantForm() {
   const { address, connecting } = useWallet();
   const token = useTokenMetadata(env.tokenContract);

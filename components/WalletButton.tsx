@@ -4,6 +4,11 @@ import { useWallet } from "./WalletProvider";
 import { shortAddress } from "@/lib/format";
 import { CopyButton } from "./CopyButton";
 
+/**
+ * Shows a "Connect Freighter" button or the shortened connected address.
+ *
+ * @remarks Native button with disabled state while connecting; address has a labelled copy button.
+ */
 export function WalletButton() {
   const { address, connecting, error, connect } = useWallet();
 

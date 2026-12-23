@@ -56,6 +56,13 @@ function describe(a: Activity): string {
   }
 }
 
+/**
+ * Renders indexed protocol activity with human-readable event labels,
+ * ledger numbers, and copyable transaction hashes.
+ *
+ * @param props.activity - Activity rows to render, normally newest first.
+ * @remarks Uses a semantic list. Copy buttons are labelled "Copy transaction hash".
+ */
 export function ActivityFeed({ activity }: { activity: Activity[] }) {
   if (activity.length === 0) {
     return <p className="text-sm text-neutral-400">No activity indexed yet.</p>;

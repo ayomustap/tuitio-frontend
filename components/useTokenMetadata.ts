@@ -11,6 +11,12 @@ import {
   type TokenMetadata,
 } from "@/lib/token";
 
+/**
+ * Resolves token metadata for one contract, with env fallback on first render.
+ *
+ * @param contractId - Token contract address.
+ * @returns `{ name, symbol, decimals }`; updates once discovery resolves.
+ */
 export function useTokenMetadata(contractId: string): TokenMetadata {
   const [metadata, setMetadata] = useState<TokenMetadata>(fallbackTokenMetadata);
 
@@ -27,6 +33,12 @@ export function useTokenMetadata(contractId: string): TokenMetadata {
   return metadata;
 }
 
+/**
+ * Resolves token metadata for several contracts into a map keyed by contract ID.
+ *
+ * @param contractIds - Token contract addresses; duplicates are ignored.
+ * @returns A map that is empty until resolution completes.
+ */
 export function useTokenMetadataMap(
   contractIds: readonly string[],
 ): ReadonlyMap<string, TokenMetadata> {

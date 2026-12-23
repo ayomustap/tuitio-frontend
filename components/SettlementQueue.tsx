@@ -11,6 +11,12 @@ import { TokenAmount } from "./TokenAmount";
 // view (active grant · current term attested · dispute window elapsed ·
 // institution still verified), so a row here is money that is owed and that
 // anyone may release permissionlessly with `sweep`.
+/**
+ * Lists grants whose current term is due and mounts {@link SweepDueButton}.
+ *
+ * @param props.due - Due terms from `api.dueGrants()`.
+ * @remarks Uses a semantic list and labelled copy buttons.
+ */
 export async function SettlementQueue({ due }: { due: DueTerm[] }) {
   const dueGrantIds = due.map((d) => d.grant_id);
 

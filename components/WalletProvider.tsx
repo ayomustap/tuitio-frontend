@@ -27,6 +27,12 @@ const WalletContext = createContext<WalletState>({
   connect: async () => {},
 });
 
+/**
+ * React context that holds the connected Freighter address.
+ *
+ * @param props.children - App subtree that can call {@link useWallet}.
+ * @remarks Restores an already-authorised address on mount; nothing is stored in localStorage.
+ */
 export function WalletProvider({ children }: { children: ReactNode }) {
   const [address, setAddress] = useState<string | null>(null);
   const [connecting, setConnecting] = useState(false);
@@ -70,11 +76,23 @@ export function WalletProvider({ children }: { children: ReactNode }) {
   );
 }
 
+/**
+ * Reads the wallet context.
+ *
+ * @returns `{ address, connecting, error, connect }`.
+ */
 export function useWallet() {
   return useContext(WalletContext);
 }
 
 // The raw Freighter signer, shaped for the stellar-sdk contract Client.
+/**
+ * Builds a Freighter signer for the stellar-sdk contract client.
+ *
+ * @param networkPassphrase - Network passphrase to sign for.
+ * @param address - Connected wallet address, if known.
+ * @returns An async signer that throws when Freighter declines or returns no XDR.
+ */
 export function freighterSigner(networkPassphrase: string, address: string | null) {
   return async (xdr: string) => {
     const result = await freighterApi.signTransaction(xdr, {

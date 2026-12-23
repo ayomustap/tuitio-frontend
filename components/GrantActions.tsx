@@ -16,6 +16,13 @@ import { api, type Grant, type Term } from "@/lib/api";
 
 type Pending = string | null;
 
+/**
+ * Role-gated contract actions for a grant's current term.
+ *
+ * @param props.grant - Grant record.
+ * @param props.terms - All terms for the grant, indexed by `term_index`.
+ * @remarks Actions are native buttons with disabled states while signing.
+ */
 export function GrantActions({ grant, terms }: { grant: Grant; terms: Term[] }) {
   const { address } = useWallet();
   const [pending, setPending] = useState<Pending>(null);

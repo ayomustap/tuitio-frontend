@@ -17,6 +17,13 @@ import {
 
 export type StreamStatus = "connecting" | "live" | "reconnecting";
 
+/**
+ * Subscribes to the activity SSE stream with auto-reconnect.
+ *
+ * @param initial - Server-rendered rows used as the initial list.
+ * @param path - SSE endpoint. Defaults to `ACTIVITY_STREAM_PATH` (`/api/stream/activity`).
+ * @returns `{ activity, status }`; `status` is "connecting", "live", or "reconnecting".
+ */
 export function useActivityStream(initial: Activity[], path: string = ACTIVITY_STREAM_PATH) {
   const [activity, setActivity] = useState<Activity[]>(initial);
   const [status, setStatus] = useState<StreamStatus>("connecting");

@@ -6,6 +6,14 @@
 
 import { useEffect, useRef, useState } from "react";
 
+/**
+ * Copies a value to the clipboard and shows a short "Copied" confirmation.
+ *
+ * @param props.value - Text to copy.
+ * @param props.label - Accessible name and title before copying. Defaults to "Copy".
+ * @param props.className - Optional class override for the button.
+ * @remarks `aria-label` and `title` change to "Copied" after a copy.
+ */
 export function CopyButton({
   value,
   label = "Copy",

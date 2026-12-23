@@ -25,6 +25,14 @@ interface Disputed {
   term: Term;
 }
 
+/**
+ * Dispute resolution panel for the escrow admin.
+ *
+ * Reads the admin address from the escrow contract, lists disputed terms,
+ * and requires an inline confirmation before paying or refunding.
+ *
+ * @remarks Native buttons with visible text; confirmation states the action is final.
+ */
 export function AdminPanel() {
   const { address, connect, connecting } = useWallet();
   const [admin, setAdmin] = useState<string | null>(null);

@@ -7,6 +7,12 @@
 import { useEffect, useState } from "react";
 import { countdownTo } from "@/lib/format";
 
+/**
+ * Live countdown to the end of a term's dispute window.
+ *
+ * @param props.releaseAfter - Unix timestamp in seconds when the window closes.
+ * @remarks Returns `null` when `releaseAfter` is zero. The clock starts after mount.
+ */
 export function DisputeWindow({ releaseAfter }: { releaseAfter: number }) {
   const [now, setNow] = useState<number | null>(null);
 

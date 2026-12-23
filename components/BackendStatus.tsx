@@ -17,6 +17,12 @@ const POLL_MS = 5000;
  * then calls router.refresh() once to re-run the server render and swap the
  * empty state for real data in place.
  */
+/**
+ * Shows a status banner while the backend is unreachable and polls
+ * `/api/stats` until it recovers, then refreshes server components once.
+ *
+ * @remarks Banner uses `role="status"` and `aria-live="polite"`.
+ */
 export function BackendStatus() {
   const router = useRouter();
   const [unreachable, setUnreachable] = useState(false);

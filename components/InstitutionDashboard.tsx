@@ -15,6 +15,14 @@ import { fallbackTokenMetadata, formatTokenTotals } from "@/lib/token";
 import { CopyButton } from "./CopyButton";
 import { TokenAmount } from "./TokenAmount";
 
+/**
+ * Role-aware dashboard for a registered institution.
+ *
+ * Shows verification status, payout address, owed totals, attestable terms,
+ * and all grants naming the connected wallet's institution.
+ *
+ * @remarks Status text accompanies colour; buttons show pending state.
+ */
 export function InstitutionDashboard() {
   const { address, connect, connecting } = useWallet();
   const { rows, error, reload } = useRoleGrants("institution", address);

@@ -17,6 +17,13 @@ export interface GrantWithTerms {
   terms: Term[];
 }
 
+/**
+ * Loads grants for the connected sponsor or institution, including terms.
+ *
+ * @param role - Which API filter to apply.
+ * @param address - Connected wallet address; no request runs when null.
+ * @returns `{ rows, error, reload }` where `rows` is null until loaded.
+ */
 export function useRoleGrants(role: "sponsor" | "institution", address: string | null) {
   const [rows, setRows] = useState<GrantWithTerms[] | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -53,6 +60,13 @@ export function useRoleGrants(role: "sponsor" | "institution", address: string |
   return { rows, error, reload: load };
 }
 
+/**
+ * Card for one grant belonging to the connected sponsor or institution.
+ *
+ * @param props.row - Grant and its terms.
+ * @param props.highlight - Optional predicate marking terms that need attention.
+ * @remarks Uses a `<dl>` for fields; highlighted terms are listed in text.
+ */
 export function GrantCard({
   row,
   highlight,
