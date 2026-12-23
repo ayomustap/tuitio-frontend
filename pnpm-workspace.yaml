@@ -2,3 +2,10 @@ allowBuilds:
   esbuild: true
   sharp: false
   unrs-resolver: false
+# Force a patched axios (GHSA-6746-99mh-37fc): @stellar/stellar-sdk pins a
+# vulnerable 1.x; override to the patched 1.23.0. Mirrors package.json "overrides"
+# for npm. Remove once stellar-sdk ships a patched axios.
+minimumReleaseAgeExclude:
+  - axios@1.23.0
+overrides:
+  axios: 1.23.0
