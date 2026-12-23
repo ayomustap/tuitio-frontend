@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useWallet } from "./WalletProvider";
+import { EmptyState } from "./EmptyState";
 import { GrantCard, useRoleGrants } from "./RoleGrants";
 import { SearchInput } from "./SearchInput";
 import { useTokenMetadataMap } from "./useTokenMetadata";
@@ -45,17 +46,15 @@ export function SponsorPortfolio() {
 
   if (rows.length === 0) {
     return (
-      <div className="rounded-lg border border-neutral-800 bg-neutral-900/50 p-6">
-        <p className="text-sm text-neutral-400">
-          This wallet has not funded any grants yet.
-        </p>
-        <a
-          href="/sponsor"
-          className="mt-3 inline-block rounded-md bg-emerald-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-emerald-500"
-        >
-          Fund your first grant
-        </a>
-      </div>
+      <EmptyState
+        icon="💸"
+        title="You haven't funded any grants yet"
+        description="When you fund a student's tuition into escrow it shows up here, along with the dispute window on every attested term."
+        actions={[
+          { href: "/sponsor", label: "Fund your first grant" },
+          { href: "/institutions", label: "Find an institution", variant: "secondary" },
+        ]}
+      />
     );
   }
 

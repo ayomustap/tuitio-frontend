@@ -1,4 +1,5 @@
 import { SponsorPortfolio } from "@/components/SponsorPortfolio";
+import { SponsorSettlementAlert } from "@/components/SponsorSettlementAlert";
 
 export const metadata = {
   title: "My grants — Tuitio",
@@ -16,6 +17,7 @@ export default function PortfolioPage() {
           left is shown on each grant.
         </p>
       </div>
+      <SponsorSettlementAlert />
       <SponsorPortfolio />
     </div>
   );

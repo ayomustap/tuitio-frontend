@@ -10,8 +10,10 @@ import type { Institution } from "@/lib/api";
 import { shortAddress } from "@/lib/format";
 import { useDebouncedValue } from "@/lib/useDebouncedValue";
 import { filterInstitutions } from "@/lib/search";
+import { EmptyState } from "./EmptyState";
 import { SearchInput } from "./SearchInput";
 import { CopyButton } from "./CopyButton";
+import { VirtualList } from "./VirtualList";
 
 const STATUS_STYLE: Record<string, string> = {
   verified: "bg-emerald-500/15 text-emerald-300",
@@ -31,7 +33,14 @@ export function InstitutionsList({ institutions }: { institutions: Institution[]
   const filtered = filterInstitutions(institutions, debounced);
 
   if (institutions.length === 0) {
-    return <p className="text-sm text-neutral-400">No institutions registered yet.</p>;
+    return (
+      <EmptyState
+        icon="🏫"
+        title="No institutions registered yet"
+        description="Schools register a payout address on the registry contract, then the registry admin verifies them before they can receive grants. Registered schools are listed here."
+        actions={[{ href: "/institution", label: "Check your wallet's status" }]}
+      />
+    );
   }
 
   return (
@@ -48,12 +57,14 @@ export function InstitutionsList({ institutions }: { institutions: Institution[]
           No institutions match &ldquo;{debounced.trim()}&rdquo;.
         </p>
       ) : (
-        <div className="space-y-3">
-          {filtered.map((i) => (
-            <div
-              key={i.address}
-              className="rounded-lg border border-neutral-800 bg-neutral-900/50 p-4"
-            >
+        <VirtualList
+          items={filtered}
+          className="space-y-3"
+          estimateSize={170}
+          maxHeight={720}
+          getKey={(i) => i.address}
+          renderItem={(i) => (
+            <div className="rounded-lg border border-neutral-800 bg-neutral-900/50 p-4">
               <div className="flex items-center justify-between">
                 <span className="font-medium">{i.name}</span>
                 <span
@@ -83,8 +94,8 @@ export function InstitutionsList({ institutions }: { institutions: Institution[]
                 </div>
               </dl>
             </div>
-          ))}
-        </div>
+          )}
+        />
       )}
     </div>
   );

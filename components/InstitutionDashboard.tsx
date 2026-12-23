@@ -5,6 +5,7 @@
 
 import { useEffect, useState } from "react";
 import { useWallet, freighterSigner } from "./WalletProvider";
+import { EmptyState } from "./EmptyState";
 import { GrantCard, useRoleGrants } from "./RoleGrants";
 import { TxResult } from "./TxResult";
 import { useTokenMetadataMap } from "./useTokenMetadata";
@@ -14,6 +15,7 @@ import { env } from "@/lib/env";
 import { fallbackTokenMetadata, formatTokenTotals } from "@/lib/token";
 import { CopyButton } from "./CopyButton";
 import { TokenAmount } from "./TokenAmount";
+import { useOnlineStatus } from "@/lib/useOnlineStatus";
 
 /**
  * Role-aware dashboard for a registered institution.
@@ -25,6 +27,7 @@ import { TokenAmount } from "./TokenAmount";
  */
 export function InstitutionDashboard() {
   const { address, connect, connecting } = useWallet();
+  const online = useOnlineStatus();
   const { rows, error, reload } = useRoleGrants("institution", address);
   const metadataByToken = useTokenMetadataMap(
     (rows ?? []).map((r) => r.grant.token),
@@ -46,7 +49,13 @@ export function InstitutionDashboard() {
       })
       .catch(() => {
         setMe(null);
-        setRegistered(false);
+        // A network failure while offline is not a verdict that the wallet is
+        // unregistered — keep any cached grants visible in read-only mode.
+        if (typeof navigator !== "undefined" && navigator.onLine === false) {
+          setRegistered(true);
+        } else {
+          setRegistered(false);
+        }
       });
   }, [address]);
 
@@ -118,6 +127,12 @@ export function InstitutionDashboard() {
 
   return (
     <div className="space-y-6">
+      {!online && (
+        <p className="rounded-md border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-xs text-amber-200">
+          Offline — showing cached grants in read-only mode. Attestation is disabled
+          until connectivity returns.
+        </p>
+      )}
       {me && (
         <div className="rounded-lg border border-neutral-800 bg-neutral-900/50 p-4 text-sm">
           <div className="flex flex-wrap items-center justify-between gap-2">
@@ -180,7 +195,7 @@ export function InstitutionDashboard() {
                 </div>
                 <button
                   onClick={() => attest(r.grant.grant_id, term.term_index)}
-                  disabled={pending !== null || me?.status !== "verified"}
+                  disabled={pending !== null || me?.status !== "verified" || !online}
                   className="rounded-md bg-emerald-600 px-3 py-1.5 text-xs font-medium text-white transition hover:bg-emerald-500 disabled:opacity-40"
                 >
                   {pending === key ? "Confirm in Freighter…" : "Attest term"}
@@ -211,9 +226,12 @@ export function InstitutionDashboard() {
       <section className="space-y-3">
         <h2 className="text-lg font-medium">All grants naming your institution</h2>
         {rows.length === 0 ? (
-          <p className="text-sm text-neutral-400">
-            No sponsor has funded a grant for your institution yet.
-          </p>
+          <EmptyState
+            icon="📋"
+            title="No grants name your institution yet"
+            description="Once a sponsor funds a grant for one of your students, it appears here with the terms awaiting your attestation. Verified institutions can be named in new grants."
+            actions={[{ href: "/institutions", label: "View the institution registry" }]}
+          />
         ) : (
           rows.map((row) => <GrantCard key={row.grant.grant_id} row={row} />)
         )}

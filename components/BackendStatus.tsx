@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { probeBackend } from "@/lib/health";
+import { useOnlineStatus } from "@/lib/useOnlineStatus";
 
 const POLL_MS = 5000;
 
@@ -25,10 +26,12 @@ const POLL_MS = 5000;
  */
 export function BackendStatus() {
   const router = useRouter();
+  const online = useOnlineStatus();
   const [unreachable, setUnreachable] = useState(false);
   const wasUnreachable = useRef(false);
 
   useEffect(() => {
+    if (!online) return;
     let active = true;
     let timer: ReturnType<typeof setTimeout>;
 
@@ -55,9 +58,9 @@ export function BackendStatus() {
       active = false;
       clearTimeout(timer);
     };
-  }, [router]);
+  }, [router, online]);
 
-  if (!unreachable) return null;
+  if (!online || !unreachable) return null;
 
   return (
     <div

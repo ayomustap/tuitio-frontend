@@ -5,6 +5,7 @@ import { getTokenMetadata } from "@/lib/token";
 import { TermsTimeline } from "@/components/TermsTimeline";
 import { GrantActions } from "@/components/GrantActions";
 import { CopyButton } from "@/components/CopyButton";
+import { OfflineRecorder } from "@/components/OfflineRecorder";
 import { TokenAmount, TokenLogo } from "@/components/TokenAmount";
 
 export const dynamic = "force-dynamic";
@@ -39,6 +40,7 @@ export default async function GrantDetail({
 
   return (
     <div className="space-y-8">
+      <OfflineRecorder grant={grant} terms={terms} institution={institution} />
       <div className="flex items-center justify-between">
         <h1 className="text-2xl font-semibold tracking-tight">Grant #{grant.grant_id}</h1>
         <span className="rounded-full bg-neutral-800 px-3 py-1 text-xs text-neutral-300">

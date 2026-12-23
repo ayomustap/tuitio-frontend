@@ -3,6 +3,8 @@ import { StatCard } from "@/components/StatCard";
 import { GrantsList } from "@/components/GrantsList";
 import { LiveActivityFeed } from "@/components/LiveActivityFeed";
 import { SettlementQueue } from "@/components/SettlementQueue";
+import { EmptyState } from "@/components/EmptyState";
+import { SponsorSettlementAlert } from "@/components/SponsorSettlementAlert";
 
 export const dynamic = "force-dynamic";
 
@@ -20,6 +22,8 @@ export default async function Dashboard() {
 
   return (
     <div className="space-y-10">
+      <SponsorSettlementAlert />
+
       <section>
         <h1 className="text-2xl font-semibold tracking-tight">Dashboard</h1>
         <p className="mt-2 max-w-2xl text-sm text-neutral-400">
@@ -42,7 +46,19 @@ export default async function Dashboard() {
 
       <section className="space-y-3">
         <h2 className="text-lg font-medium">Grants</h2>
-        <GrantsList initialGrants={grants} />
+        {grants.length === 0 ? (
+          <EmptyState
+            icon="🎓"
+            title="No grants indexed yet"
+            description="Once a sponsor funds a student's tuition into escrow it appears here. Be the first to open one."
+            actions={[
+              { href: "/sponsor", label: "Fund a grant" },
+              { href: "/institutions", label: "Browse institutions", variant: "secondary" },
+            ]}
+          />
+        ) : (
+          <GrantsList initialGrants={grants} />
+        )}
       </section>
 
       <section className="space-y-3">

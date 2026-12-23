@@ -40,6 +40,12 @@ through the Soroban contracts via a Freighter wallet.
   student, set per-term amount and term count; the full commitment transfers
   into escrow on submission.
 
+The header navigation follows the connected wallet: **My grants** appears for a
+sponsor, **Institution** for a registered school and **Disputes** for the escrow
+admin. With no wallet connected every link is shown. On small screens the links
+collapse into a menu button. A sponsor with a term ready to release sees a
+notice on the dashboard and on **My grants**.
+
 Writes go through the stellar-sdk contract `Client` with Freighter as the
 signer; reads come from the [`tuitio-backend`](https://github.com/tetedu/tuitio-backend) REST API.
 
@@ -81,11 +87,13 @@ SAC on testnet).
 pnpm test
 ```
 
-Vitest covers the pure `lib/` helpers, the `SweepDueButton` multi-batch flow
-(with a mocked escrow client), the `/api/[...path]` proxy route, the PWA
-manifest, and markup snapshots for the dashboard, grant detail and portfolio
-pages. Update the page snapshots with `pnpm test -- -u` after intended UI
-changes.
+Vitest covers the pure `lib/` helpers, form validation edge cases (grant
+creation, institution registration and admin dispute actions), the CSP header
+builder, XSS escaping and source-audit checks, the `SweepDueButton` multi-batch
+flow (with a mocked escrow client), the `/api/[...path]` proxy route, the PWA
+manifest, and markup snapshots for every page-level component in default,
+loading, error and empty states. Update the page snapshots with
+`pnpm test -- -u` after intended UI changes.
 
 The app ships a web manifest and icon set, so it can be installed as a
 standalone app from a Chromium-based browser.

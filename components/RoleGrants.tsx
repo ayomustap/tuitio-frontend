@@ -5,10 +5,14 @@
 // decide which filter to use and what to say when there is nothing to show.
 
 import { useCallback, useEffect, useState } from "react";
-import Link from "next/link";
 import { api, type Grant, type Term } from "@/lib/api";
 import { GRANT_STATUS_LABEL, TERM_STATUS_LABEL } from "@/lib/format";
+import {
+  cacheRoleGrants,
+  getCachedRoleGrants,
+} from "@/lib/offlineCache";
 import { DisputeWindow } from "./DisputeWindow";
+import { GrantLink } from "./GrantLink";
 import { TokenAmount } from "./TokenAmount";
 import { useTokenMetadata } from "./useTokenMetadata";
 
@@ -30,6 +34,16 @@ export function useRoleGrants(role: "sponsor" | "institution", address: string |
 
   const load = useCallback(async () => {
     if (!address) return;
+    const offline =
+      typeof navigator !== "undefined" && navigator.onLine === false;
+    if (offline) {
+      const cached = getCachedRoleGrants(role, address);
+      if (cached) {
+        setRows(cached);
+        setError(null);
+        return;
+      }
+    }
     try {
       const grants = await api.grants(
         role === "sponsor" ? { sponsor: address } : { institution: address },
@@ -40,10 +54,21 @@ export function useRoleGrants(role: "sponsor" | "institution", address: string |
           terms: await api.terms(grant.grant_id).catch(() => [] as Term[]),
         })),
       );
+      cacheRoleGrants(role, address, withTerms);
       setRows(withTerms);
       setError(null);
     } catch {
-      setError("Could not load grants from the API.");
+      const cached = getCachedRoleGrants(role, address);
+      if (cached) {
+        setRows(cached);
+        setError(null);
+        return;
+      }
+      setError(
+        offline
+          ? "You are offline and no cached grants are available yet."
+          : "Could not load grants from the API.",
+      );
     }
   }, [role, address]);
 
@@ -56,6 +81,20 @@ export function useRoleGrants(role: "sponsor" | "institution", address: string |
     }, 0);
     return () => clearTimeout(id);
   }, [load, address]);
+
+  // Reload when connectivity returns or queued reads finish syncing so an
+  // offline cached view upgrades itself to fresh data.
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const onOnline = () => void load();
+    const onSync = () => void load();
+    window.addEventListener("online", onOnline);
+    window.addEventListener("tuitio:sync", onSync);
+    return () => {
+      window.removeEventListener("online", onOnline);
+      window.removeEventListener("tuitio:sync", onSync);
+    };
+  }, [load]);
 
   return { rows, error, reload: load };
 }
@@ -82,9 +121,9 @@ export function GrantCard({
   return (
     <div className="rounded-lg border border-neutral-800 bg-neutral-900/50 p-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <Link href={`/grants/${grant.grant_id}`} className="font-medium hover:underline">
+        <GrantLink grantId={grant.grant_id} className="font-medium hover:underline">
           Grant #{grant.grant_id}
-        </Link>
+        </GrantLink>
         <div className="flex items-center gap-2">
           {current?.status === "attested" && (
             <DisputeWindow releaseAfter={current.release_after} />

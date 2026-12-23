@@ -1,14 +1,15 @@
-import Link from "next/link";
 import type { Grant } from "@/lib/api";
 import type { TokenMetadata } from "@/lib/token";
 import { GRANT_STATUS_LABEL, shortAddress } from "@/lib/format";
 import { CopyButton } from "./CopyButton";
+import { GrantLink } from "./GrantLink";
 import { TokenAmount } from "./TokenAmount";
 
 // Presentational grant row shared by the server-rendered dashboard row and the
 // client grants list. Token metadata is passed in (resolved on the server by
 // GrantRow, or by the useTokenMetadata hook in client lists) so every amount
-// renders with the same symbol, decimals and logo.
+// renders with the same symbol, decimals and logo. GrantLink prefetches the
+// detail route and data on hover/focus/touch (#143).
 /**
  * Presentational grant row shared by server and client lists.
  *
@@ -26,9 +27,9 @@ export function GrantRowView({
   return (
     <div className="rounded-lg border border-neutral-800 bg-neutral-900/50 p-4 transition hover:border-neutral-600">
       <div className="flex items-center justify-between">
-        <Link href={`/grants/${grant.grant_id}`} className="font-medium hover:underline">
+        <GrantLink grantId={grant.grant_id} className="font-medium hover:underline">
           Grant #{grant.grant_id}
-        </Link>
+        </GrantLink>
         <span
           className={`rounded-full px-2 py-0.5 text-xs ${
             grant.status === "active"
