@@ -237,6 +237,11 @@ async function renderClient(
 }
 
 beforeEach(() => {
+  // The offline cache persists role grants in localStorage; clear it between
+  // tests so a cached result from one case cannot leak into the next and mask
+  // the error/empty states the following test is asserting on.
+  if (typeof localStorage !== "undefined") localStorage.clear();
+
   wallet.address = null;
   wallet.connecting = false;
   wallet.error = null;
@@ -339,7 +344,7 @@ describe("all page markup snapshots", () => {
       get_config: vi.fn().mockResolvedValue({ result: { admin: ADMIN } }),
     });
     expect(
-      await renderClient(<AdminPage />, "No disputed terms. Nothing to decide."),
+      await renderClient(<AdminPage />, "No disputes to resolve"),
     ).toMatchSnapshot();
   });
 
@@ -415,7 +420,7 @@ describe("all page markup snapshots", () => {
     wallet.address = SPONSOR;
     apiMocks.grants.mockResolvedValue([]);
     expect(
-      await renderClient(<PortfolioPage />, "has not funded any grants yet"),
+      await renderClient(<PortfolioPage />, "You haven't funded any grants yet"),
     ).toMatchSnapshot();
   });
 
