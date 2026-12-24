@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 560" font-family="system-ui, -apple-system, Segoe UI, sans-serif">
+  <rect width="1000" height="560" fill="#0a0a0a"/>
+  <rect x="40" y="30" width="920" height="500" rx="14" fill="#111214" stroke="#2a2a2a"/>
+  <text x="80" y="95" fill="#f3f4f6" font-size="24" font-weight="600">My grants</text>
+  <rect x="80" y="115" width="190" height="70" rx="8" fill="#16171a" stroke="#2a2c30"/>
+  <text x="98" y="145" fill="#f3f4f6" font-size="18" font-weight="600">3</text><text x="98" y="168" fill="#9ca3af" font-size="11">Grants</text>
+  <rect x="285" y="115" width="190" height="70" rx="8" fill="#16171a" stroke="#2a2c30"/>
+  <text x="303" y="145" fill="#f3f4f6" font-size="18" font-weight="600">150 XLM</text><text x="303" y="168" fill="#9ca3af" font-size="11">Total committed</text>
+  <rect x="490" y="115" width="190" height="70" rx="8" fill="#16171a" stroke="#2a2c30"/>
+  <text x="508" y="145" fill="#f3f4f6" font-size="18" font-weight="600">50 XLM</text><text x="508" y="168" fill="#9ca3af" font-size="11">Still in escrow</text>
+  <rect x="695" y="115" width="190" height="70" rx="8" fill="#16171a" stroke="#2a2c30"/>
+  <text x="713" y="145" fill="#f3f4f6" font-size="18" font-weight="600">1</text><text x="713" y="168" fill="#9ca3af" font-size="11">Open claims</text>
+  <rect x="80" y="210" width="805" height="120" rx="10" fill="#0f1012" stroke="#26282c"/>
+  <text x="102" y="242" fill="#f3f4f6" font-size="17" font-weight="600">Grant #7</text>
+  <rect x="640" y="222" width="225" height="30" rx="15" fill="#78350f"/>
+  <text x="752" y="242" fill="#fcd34d" font-size="12" text-anchor="middle">11h 42m left to dispute</text>
+  <text x="102" y="274" fill="#9ca3af" font-size="12">Per term: 50 XLM</text>
+  <text x="300" y="274" fill="#9ca3af" font-size="12">Settled: 1/3</text>
+  <text x="480" y="274" fill="#9ca3af" font-size="12">In escrow: 100 XLM</text>
+  <text x="690" y="274" fill="#9ca3af" font-size="12">Next term: Attested</text>
+  <text x="102" y="310" fill="#fcd34d" font-size="12">Term 1 needs your attention</text>
+  <circle cx="905" cy="355" r="64" fill="none" stroke="#22c55e" stroke-width="3" stroke-dasharray="8 6"/>
+  <text x="905" y="345" fill="#22c55e" font-size="14" font-weight="600" text-anchor="middle">3. Watch the</text>
+  <text x="905" y="365" fill="#22c55e" font-size="14" font-weight="600" text-anchor="middle">countdown</text>
+  <text x="80" y="390" fill="#9ca3af" font-size="14">Open a grant to see every term and the actions you can take.</text>
+  <rect x="80" y="415" width="805" height="85" rx="10" fill="#0f1012" stroke="#26282c"/>
+  <text x="102" y="447" fill="#f3f4f6" font-size="15" font-weight="600">Grant #7 — Term 1</text>
+  <rect x="102" y="462" width="105" height="24" rx="12" fill="#78350f"/><text x="154" y="478" fill="#fcd34d" font-size="11" text-anchor="middle">Attested</text>
+  <rect x="225" y="458" width="150" height="30" rx="6" fill="#dc2626"/><text x="300" y="478" fill="#ffffff" font-size="12" text-anchor="middle">Dispute this term</text>
+  <text x="400" y="478" fill="#9ca3af" font-size="12">Object before the window closes if the term did not happen.</text>
+</svg>

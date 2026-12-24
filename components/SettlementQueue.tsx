@@ -2,6 +2,7 @@ import type { DueTerm } from "@/lib/api";
 import { formatTimestamp, shortAddress } from "@/lib/format";
 import { getTokenMetadata } from "@/lib/token";
 import { SweepDueButton } from "./SweepDueButton";
+import { t, tRich } from "@/lib/i18n";
 import { EmptyState } from "./EmptyState";
 import { CopyButton } from "./CopyButton";
 import { GrantLink } from "./GrantLink";
@@ -34,11 +35,9 @@ export async function SettlementQueue({ due }: { due: DueTerm[] }) {
     <section className="space-y-3">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h2 className="text-lg font-medium">Ready to settle</h2>
+          <h2 className="text-lg font-medium">{t("queue.title")}</h2>
           <p className="mt-1 max-w-2xl text-sm text-neutral-400">
-            These terms have been attested and their dispute windows have closed,
-            so the escrowed funds are owed to the institution. Anyone can release
-            them — settling is permissionless.
+            {t("queue.intro")}
           </p>
         </div>
         <SweepDueButton initialDueGrantIds={dueGrantIds} />
@@ -67,11 +66,14 @@ export async function SettlementQueue({ due }: { due: DueTerm[] }) {
                 <span className="text-neutral-400">term {d.term_index + 1}</span>
                 <span className="text-neutral-500">·</span>
                 <span className="inline-flex items-center gap-1 text-neutral-400">
-                  to{" "}
-                  <span className="font-mono text-neutral-300">
-                    {shortAddress(d.institution)}
-                  </span>
-                  <CopyButton value={d.institution} label="Copy institution address" />
+                  {tRich("queue.to", {
+                    institution: (
+                      <>
+                        <span className="font-mono text-neutral-300">{shortAddress(d.institution)}</span>
+                        <CopyButton value={d.institution} label="Copy institution address" />
+                      </>
+                    ),
+                  })}
                 </span>
               </div>
               <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
@@ -79,7 +81,7 @@ export async function SettlementQueue({ due }: { due: DueTerm[] }) {
                   <TokenAmount amount={d.term_amount} metadata={token} />
                 </span>
                 <span className="text-xs text-neutral-500">
-                  window closed {formatTimestamp(d.release_after)}
+                  {t("queue.windowClosed", { time: formatTimestamp(d.release_after) })}
                 </span>
               </div>
             </li>

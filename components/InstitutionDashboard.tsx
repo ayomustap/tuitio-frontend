@@ -2,17 +2,22 @@
 
 // Role-aware view for a registered institution: what it is owed, what it can
 // attest right now, and what is waiting on the sponsor or the admin.
+import { FreighterEmptyState } from "./FreighterEmptyState";
+import { ConfirmModal } from "./ConfirmModal";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useWallet, freighterSigner } from "./WalletProvider";
 import { EmptyState } from "./EmptyState";
 import { GrantCard, useRoleGrants } from "./RoleGrants";
 import { TxResult } from "./TxResult";
+import { TxStatusLive } from "./TxStatusLive";
 import { useTokenMetadataMap } from "./useTokenMetadata";
-import { escrowClient } from "@/lib/contracts";
+import { escrowClient, registryClient } from "@/lib/contracts";
 import { api, type Institution } from "@/lib/api";
 import { env } from "@/lib/env";
+import { createTxGate } from "@/lib/txGuard";
 import { fallbackTokenMetadata, formatTokenTotals } from "@/lib/token";
+import { t, tCode, tRich } from "@/lib/i18n";
 import { CopyButton } from "./CopyButton";
 import { TokenAmount } from "./TokenAmount";
 import { useOnlineStatus } from "@/lib/useOnlineStatus";
@@ -26,7 +31,7 @@ import { useOnlineStatus } from "@/lib/useOnlineStatus";
  * @remarks Status text accompanies colour; buttons show pending state.
  */
 export function InstitutionDashboard() {
-  const { address, connect, connecting } = useWallet();
+  const { address, connect, connecting, wrongNetwork } = useWallet();
   const online = useOnlineStatus();
   const { rows, error, reload } = useRoleGrants("institution", address);
   const metadataByToken = useTokenMetadataMap(
@@ -38,16 +43,20 @@ export function InstitutionDashboard() {
   const [pending, setPending] = useState<string | null>(null);
   const [txHash, setTxHash] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
+  const gate = useRef(createTxGate());
 
   useEffect(() => {
     if (!address) return;
+    let cancelled = false;
     api
       .institution(address)
       .then((i) => {
+        if (cancelled) return;
         setMe(i);
         setRegistered(true);
       })
       .catch(() => {
+        if (cancelled) return;
         setMe(null);
         // A network failure while offline is not a verdict that the wallet is
         // unregistered — keep any cached grants visible in read-only mode.
@@ -57,21 +66,26 @@ export function InstitutionDashboard() {
           setRegistered(false);
         }
       });
+    return () => {
+      cancelled = true;
+    };
   }, [address]);
 
   if (!address) {
+    return <FreighterEmptyState />;
+  }
+
+  if (wrongNetwork) {
     return (
-      <div className="rounded-lg border border-neutral-800 bg-neutral-900/50 p-6">
-        <p className="text-sm text-neutral-400">
-          Connect the wallet registered as your institution.
+      <div className="rounded-lg border border-amber-500/30 bg-amber-500/5 p-6">
+        <p className="text-amber-300 font-medium">
+          Wrong network — please switch Freighter to &ldquo;Test SDF Network&rdquo;
         </p>
-        <button
-          onClick={connect}
-          disabled={connecting}
-          className="mt-3 rounded-md bg-white px-3 py-1.5 text-xs font-medium text-black transition hover:bg-neutral-200 disabled:opacity-50"
-        >
-          {connecting ? "Connecting…" : "Connect Freighter"}
-        </button>
+        <p className="mt-2 text-neutral-400">
+          This app only works on the Stellar testnet. Open Freighter, go to
+          Settings, and select &ldquo;Test SDF Network&rdquo;. Write actions are disabled
+          until you switch.
+        </p>
       </div>
     );
   }
@@ -79,28 +93,28 @@ export function InstitutionDashboard() {
   if (registered === false) {
     return (
       <div className="rounded-lg border border-amber-500/30 bg-amber-500/5 p-6 text-sm">
-        <p className="text-amber-300">This wallet is not a registered institution.</p>
+        <p className="text-amber-300">{t("institution.unregistered")}</p>
         <p className="mt-2 text-neutral-400">
-          Registration is permissionless, but only a verified institution can be
-          named in a grant. Register the address, then ask the registry admin to
-          verify it.
+          {t("institution.unregisteredHint")}
         </p>
       </div>
     );
   }
 
-  async function attest(grantId: number, termIndex: number) {
+  async function updatePayout(newPayout: string) {
     if (!address) return;
-    const key = `${grantId}:${termIndex}`;
-    setPending(key);
     setActionError(null);
     setTxHash(null);
     try {
-      const client = await escrowClient(
+      // The payout address lives on the registry contract, not the escrow.
+      const client = await registryClient(
         address,
         freighterSigner(env.networkPassphrase, address),
       );
-      const tx = await client.attest_term({ grant_id: grantId, term_index: termIndex });
+      const tx = await client.update_payout({
+        institution: address,
+        new_payout: newPayout,
+      });
       const sent = await tx.signAndSend();
       const hash = sent.sendTransactionResponse?.hash;
       if (hash) setTxHash(hash);
@@ -113,8 +127,45 @@ export function InstitutionDashboard() {
     }
   }
 
+  async function attest(grantId: number, termIndex: number) {
+    if (!address) return;
+    if (!gate.current.tryAcquire()) return;
+    const key = `${grantId}:${termIndex}`;
+    setPending(key);
+    setActionError(null);
+    setTxHash(null);
+    try {
+      await ConfirmModal({
+        title: "Attest term",
+        text: `Attest term ${termIndex} for grant #${grantId}? The student has completed the term and the funds will release to your registered payout address after the sponsor's dispute window closes.`,
+        onConfirm: async () => {
+          const client = await escrowClient(
+            address,
+            freighterSigner(env.networkPassphrase, address),
+          );
+          const tx = await client.attest_term({ grant_id: grantId, term_index: termIndex });
+          const sent = await tx.signAndSend();
+          const hash = sent.sendTransactionResponse?.hash;
+          if (hash) setTxHash(hash);
+        },
+        onCancel: () => {
+          // User cancelled
+        },
+        disabled: pending !== null || me?.status !== "verified",
+      });
+      setPending(null);
+    } catch (e) {
+      setActionError(
+        e instanceof Error ? e.message : t("tx.failedOrDeclined"),
+      );
+    } finally {
+      gate.current.release();
+      setPending(null);
+    }
+  }
+
   if (error) return <p className="text-sm text-red-400">{error}</p>;
-  if (rows === null) return <p className="text-sm text-neutral-400">Loading…</p>;
+  if (rows === null) return <p className="text-sm text-neutral-400">{t("common.loading")}</p>;
 
   const attestable = rows.filter(
     (r) => r.grant.status === "active" && r.terms[r.grant.next_term]?.status === "pending",
@@ -146,34 +197,83 @@ export function InstitutionDashboard() {
                     : "bg-amber-500/15 text-amber-300"
               }`}
             >
-              {me.status}
+              {tCode("institutionStatus", me.status)}
             </span>
           </div>
           <p className="mt-2 inline-flex flex-wrap items-center gap-1 text-xs text-neutral-400">
-            Tuition is paid to{" "}
-            <span className="font-mono text-neutral-300">{me.payout}</span>
-            <CopyButton value={me.payout} label="Copy payout address" />
+            {tRich("institution.paidTo", {
+              payout: (
+                <>
+                  <span className="font-mono text-neutral-300">{me.payout}</span>
+                  <CopyButton value={me.payout} label="Copy payout address" />
+                </>
+              ),
+            })}
           </p>
           {me.status !== "verified" && (
             <p className="mt-2 text-xs text-amber-300">
-              Only a verified institution can be named in new grants.
+              {t("institution.unverifiedHint")}
             </p>
           )}
+        {me.status === "verified" && (
+          <div className="mt-4 p-4 rounded-lg border border-neutral-700 bg-neutral-900/50">
+            <h3 className="font-medium text-sm mb-3">Update payout address</h3>
+            <p className="text-xs text-neutral-400 mb-3">
+              Future grants will pay out to this address. Enter a new G-address
+              (starting with G) to update the institution&apos;s payout.
+            </p>
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                const input = e.currentTarget.elements.namedItem(
+                  "newPayout",
+                ) as HTMLInputElement;
+                const newPayout = input.value.trim();
+                if (newPayout && /^G[A-Za-z0-9]{56}$/.test(newPayout)) {
+                  updatePayout(newPayout);
+                  input.value = "";
+                } else {
+                  setActionError("Invalid G-address format.");
+                }
+              }}
+            >
+              <div className="flex gap-2">
+                <input
+                  type="text"
+                  name="newPayout"
+                  placeholder="G-address..."
+                  required
+                  className="flex-1 rounded-md border border-neutral-700 bg-neutral-900 p-2 text-sm text-neutral-100 focus-visible:ring-2 focus-visible:ring-emerald-500 "
+                  autoComplete="off"
+                />
+                <button
+                  type="submit"
+                  className="rounded-md bg-emerald-700 px-4 py-2 text-xs font-medium text-white hover:bg-emerald-800 focus-visible:ring-2 focus-visible:ring-emerald-500 disabled:opacity-50"
+                >
+                  Update
+                </button>
+              </div>
+              {actionError && (
+                <p className="mt-2 text-sm text-red-400">{actionError}</p>
+              )}
+            </form>
+          </div>
+        )}
         </div>
       )}
 
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-        <Stat label="Grants naming you" value={String(rows.length)} />
-        <Stat label="Terms you can attest" value={String(attestable.length)} />
+        <Stat label={t("institution.grantsNamingYou")} value={String(rows.length)} />
+        <Stat label={t("institution.attestable")} value={String(attestable.length)} />
         <Stat
-          label="Still in escrow for you"
+          label={t("institution.owed")}
           value={formatTokenTotals(owedItems, metadataByToken, fallbackToken)}
         />
       </div>
 
       {attestable.length > 0 && (
         <section className="space-y-3">
-          <h2 className="text-lg font-medium">Awaiting your attestation</h2>
+          <h2 className="text-lg font-medium">{t("institution.awaiting")}</h2>
           {attestable.map((r) => {
             const term = r.terms[r.grant.next_term];
             const key = `${r.grant.grant_id}:${term.term_index}`;
@@ -185,20 +285,21 @@ export function InstitutionDashboard() {
               >
                 <div className="text-sm">
                   <div className="font-medium">
-                    Grant #{r.grant.grant_id}, term {term.term_index}
+                    {t("common.grantTerm", { grant: r.grant.grant_id, term: term.term_index })}
                   </div>
                   <div className="text-xs text-neutral-400">
-                    Releases{" "}
-                    <TokenAmount amount={r.grant.term_amount} metadata={grantToken} />{" "}
-                    once the sponsor&apos;s window closes
+                    {tRich("institution.releases", {
+                      amount: <TokenAmount amount={r.grant.term_amount} metadata={grantToken} />,
+                    })}
                   </div>
                 </div>
                 <button
                   onClick={() => attest(r.grant.grant_id, term.term_index)}
-                  disabled={pending !== null || me?.status !== "verified" || !online}
-                  className="rounded-md bg-emerald-600 px-3 py-1.5 text-xs font-medium text-white transition hover:bg-emerald-500 disabled:opacity-40"
+                  disabled={pending !== null || me?.status !== "verified" || wrongNetwork || !online}
+                  aria-busy={pending === key}
+                  className="rounded-md bg-emerald-700 px-3 py-1.5 text-xs font-medium text-white transition hover:bg-emerald-800 focus-visible:ring-2 focus-visible:ring-emerald-500 disabled:opacity-40"
                 >
-                  {pending === key ? "Confirm in Freighter…" : "Attest term"}
+                  {pending === key ? t("wallet.confirm") : t("institution.attest")}
                 </button>
               </div>
             );
@@ -221,10 +322,20 @@ export function InstitutionDashboard() {
           onIndexed={reload}
         />
       )}
-      {actionError && <p className="text-sm text-red-400">{actionError}</p>}
+      {actionError &&
+        <p role="alert" className="text-sm text-red-400">{actionError}</p>}
+      <TxStatusLive
+        message={
+          pending !== null
+            ? "Transaction in progress. Confirm in Freighter."
+            : actionError
+              ? `Transaction failed: ${actionError}`
+              : null
+        }
+      />
 
       <section className="space-y-3">
-        <h2 className="text-lg font-medium">All grants naming your institution</h2>
+        <h2 className="text-lg font-medium">{t("institution.allGrants")}</h2>
         {rows.length === 0 ? (
           <EmptyState
             icon="📋"

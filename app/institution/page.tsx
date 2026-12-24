@@ -1,19 +1,18 @@
 import { InstitutionDashboard } from "@/components/InstitutionDashboard";
+import { t } from "@/lib/i18n";
 
 export const metadata = {
-  title: "Institution dashboard — Tuitio",
-  description: "Grants naming your institution, and the terms awaiting your attestation.",
+  title: `${t("institution.title")} — ${t("app.name")}`,
+  description: t("institution.description"),
 };
 
 export default function InstitutionPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight">Institution dashboard</h1>
+        <h1 className="text-2xl font-semibold tracking-tight">{t("institution.title")}</h1>
         <p className="mt-2 max-w-2xl text-sm text-neutral-400">
-          Grants funded for your students. Attest a term once the student has
-          completed it; the funds release to your registered payout address
-          after the sponsor&apos;s dispute window closes.
+          {t("institution.intro")}
         </p>
       </div>
       <InstitutionDashboard />

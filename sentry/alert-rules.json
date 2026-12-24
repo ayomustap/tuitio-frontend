@@ -1,0 +1,52 @@
+{
+  "description": "Sentry alert rules for tuitio-frontend (#149). Apply these in Sentry > Alerts (or via the Sentry API) per project. Kept in source so changes are reviewable.",
+  "issueAlerts": [
+    {
+      "name": "New error issue in production",
+      "environment": "production",
+      "action": "notify",
+      "conditions": {
+        "firstSeen": true
+      },
+      "filters": {
+        "level": ["error", "fatal"]
+      },
+      "notes": "Fire once when a new error group is first seen, so unexpected regressions are triaged quickly."
+    },
+    {
+      "name": "Error spike (regression)",
+      "environment": "production",
+      "action": "notify",
+      "conditions": {
+        "eventUniqueUserFrequency": {
+          "count": 25,
+          "intervalMinutes": 10
+        }
+      },
+      "notes": "Fire when the same issue affects 25 unique users in 10 minutes."
+    }
+  ],
+  "metricAlerts": [
+    {
+      "name": "Performance regression: p95 transaction duration",
+      "environment": "production",
+      "aggregate": "p95(transaction.duration)",
+      "dataset": "transactions",
+      "query": "event.type:transaction",
+      "threshold": { "type": "above", "value": 3000, "unit": "ms" },
+      "timeWindowMinutes": 30,
+      "comparison": "greater-than-baseline-by-50-percent",
+      "notes": "Flags routes whose p95 exceeds 3s and is 50% slower than the trailing baseline."
+    },
+    {
+      "name": "Performance regression: Web Vitals LCP",
+      "environment": "production",
+      "aggregate": "p75(measurements.lcp)",
+      "dataset": "measurements",
+      "query": "event.type:transaction",
+      "threshold": { "type": "above", "value": 2500, "unit": "ms" },
+      "timeWindowMinutes": 30,
+      "notes": "Flags poor Largest Contentful Paint at p75."
+    }
+  ]
+}

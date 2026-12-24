@@ -42,6 +42,9 @@ describe("GET /api/[...path] proxy route", () => {
     );
     expect(res.status).toBe(200);
     expect(res.headers.get("content-type")).toBe("application/json");
+    expect(res.headers.get("cache-control")).toBe(
+      "no-store, max-age=0, must-revalidate",
+    );
     expect(await res.json()).toEqual({ items: [{ grant_id: 1 }] });
   });
 

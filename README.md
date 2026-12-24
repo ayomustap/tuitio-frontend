@@ -36,6 +36,8 @@ through the Soroban contracts via a Freighter wallet.
   read from the contract, so the UI cannot disagree with what the contract
   will accept.
 - **Institutions** — registered schools with verification status.
+- **Help / FAQ** (`/help`) — plain-language explanation of escrow,
+  attestation, dispute windows and the sponsor, institution and admin roles.
 - **Fund a grant** — the sponsor flow: pick a verified institution, name the
   student, set per-term amount and term count; the full commitment transfers
   into escrow on submission.
@@ -81,6 +83,23 @@ Wallet actions need the [Freighter](https://freighter.app) extension on
 Stellar testnet. The wallet must hold the tuition token (wrapped XLM via the
 SAC on testnet).
 
+## Transaction safety and accessibility
+
+- **Single-flight writes.** Every sign-and-send action (fund, attest, dispute,
+  release, cancel, resolve, sweep) takes a synchronous in-flight gate and
+  disables its buttons with `aria-busy` while signing or sending. A double
+  click cannot submit two transactions; the gate is released after success or
+  failure.
+- **Keyboard-operable confirmations.** Confirmation dialogs use
+  `role="dialog"` with `aria-modal`, trap Tab/Shift+Tab focus, close on Escape
+  unless a transaction is in flight, and return focus to the trigger.
+- **Screen-reader announcements.** Transaction progress, results
+  (`submitted` / `indexed` / `timeout`) and errors are announced through
+  polite `aria-live` regions, and errors use `role="alert"`.
+- **Metadata memoisation.** Resolved token metadata is cached per contract in
+  memory and read synchronously on mount, so repeated renders and pages do not
+  re-query the token contract or flash fallback metadata.
+
 ## Tests
 
 ```bash
@@ -113,12 +132,34 @@ standalone app from a Chromium-based browser.
 ## Deployment
 
 See [DEPLOYMENT.md](DEPLOYMENT.md) for the Vercel + Render path the live
-demo runs on, the full deployment guide, and self-hosting instructions.
+demo runs on, the full deployment guide, a single-machine tunnel alternative,
+and self-hosting instructions. See [CACHING.md](docs/CACHING.md) for the CDN
+cache policy and invalidation steps, and
+[BUILD_PERFORMANCE.md](docs/BUILD_PERFORMANCE.md) for CI build caching.
 
 ## Configuration
 
-See [.env.example](.env.example): backend API URL, RPC URL, network
-passphrase, deployed contract addresses, and the demo token contract/symbol.
+Environment configuration is validated at build time (`pnpm check-env` runs
+the same check) and fails fast with a list of missing or invalid variables.
+See [.env.example](.env.example): backend API URL, request timeout and retry
+settings, RPC URL, network passphrase, deployed contract addresses, and the
+demo token contract/symbol.
+
+For the component tree, the server/client boundary and how data flows through
+the app, see [components/README.md](components/README.md).
+
+- `.env.local` — local overrides (copy `.env.local.example`; ignored by git)
+- `.env.staging` — staging and Vercel preview deployments
+- `.env.production` — production builds
+
+`APP_ENV` (or `VERCEL_ENV`) selects the environment file. Access values through
+the type-safe `env` object in `lib/env.ts`.
+
+## PR previews
+
+Pull requests get an automatic Vercel preview deployment with the URL posted as
+a PR comment. The preview is removed when the PR is merged or closed. Setup is
+described in [DEPLOYMENT.md](DEPLOYMENT.md).
 
 ## Related repositories
 

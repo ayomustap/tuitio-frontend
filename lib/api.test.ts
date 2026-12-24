@@ -9,6 +9,8 @@ import {
   isTransient,
   DEFAULT_CLIENT_RETRIES,
   DEFAULT_RETRY_BASE_MS,
+  isBackendUnavailable,
+  load,
 } from "./api";
 
 /** Installs a fetch stub that resolves with `body` and returns the spy. */
@@ -337,6 +339,52 @@ describe("timeout parsing", () => {
     expect(parseTimeoutMs("0")).toBe(DEFAULT_TIMEOUT_MS);
     expect(parseTimeoutMs("-1")).toBe(DEFAULT_TIMEOUT_MS);
     expect(parseTimeoutMs("abc")).toBe(DEFAULT_TIMEOUT_MS);
+  });
+});
+
+describe("backend-unavailable (502) discrimination", () => {
+  it("recognises the proxy's 502 as backend-unavailable", () => {
+    expect(isBackendUnavailable(new ApiError(502, "/api/stats"))).toBe(true);
+  });
+
+  it("does not treat a 404 or a backend-emitted 5xx as backend-unavailable", () => {
+    // A 404 is a real not-found; a 503 comes from the backend itself, not the
+    // proxy's "can't reach it" path. Only the proxy's 502 is the outage signal.
+    expect(isBackendUnavailable(new ApiError(404, "/api/grants/7"))).toBe(false);
+    expect(isBackendUnavailable(new ApiError(503, "/api/stats"))).toBe(false);
+  });
+
+  it("does not treat a network failure or a non-ApiError as backend-unavailable", () => {
+    expect(isBackendUnavailable(new TypeError("fetch failed"))).toBe(false);
+    expect(isBackendUnavailable(new Error("boom"))).toBe(false);
+    expect(isBackendUnavailable(undefined)).toBe(false);
+  });
+
+  it("load() returns the data on success", async () => {
+    const stats = { grants_total: 5 };
+    mockFetch(stats);
+    await expect(load(() => api.stats())).resolves.toEqual({ ok: true, data: stats });
+  });
+
+  it("load() flags a 502 as an unavailable failure rather than an empty result", async () => {
+    mockFetch(null, { ok: false, status: 502 });
+    const result = await load(() => api.stats());
+    expect(result.ok).toBe(false);
+    if (!result.ok) {
+      expect(result.unavailable).toBe(true);
+      expect(result.error).toBeInstanceOf(ApiError);
+    }
+  });
+
+  it("load() reports a non-502 failure as available-but-failed", async () => {
+    // A 404 must not masquerade as an outage: unavailable is false so the
+    // caller can render not-found rather than a retry prompt.
+    mockFetch(null, { ok: false, status: 404 });
+    const result = await load(() => api.grant(7));
+    expect(result.ok).toBe(false);
+    if (!result.ok) {
+      expect(result.unavailable).toBe(false);
+    }
   });
 });
 

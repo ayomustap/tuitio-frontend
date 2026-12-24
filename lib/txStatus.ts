@@ -6,6 +6,7 @@
 // without rendering or real timers.
 
 import { backoffDelay, type BackoffOptions } from "./backoff";
+import { t } from "./i18n";
 
 export type TxPhase = "pending" | "indexed" | "timeout";
 
@@ -43,10 +44,9 @@ export function txPollDelay(attempt: number, opts: BackoffOptions = TX_POLL_BACK
 }
 
 const PHASE_MESSAGE: Record<TxPhase, string> = {
-  pending: "Submitted to the network, waiting for the indexer…",
-  indexed: "Confirmed and indexed.",
-  timeout:
-    "Submitted. The indexer has not caught up yet — the transaction is on chain regardless.",
+  pending: t("tx.pending"),
+  indexed: t("tx.indexed"),
+  timeout: t("tx.timeout"),
 };
 
 export function phaseMessage(phase: TxPhase): string {

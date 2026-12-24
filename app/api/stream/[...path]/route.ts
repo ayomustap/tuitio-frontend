@@ -5,6 +5,7 @@
 // for the same reason as the REST proxy: the backend can move without a rebuild.
 
 import { NextRequest, NextResponse } from "next/server";
+import { CACHE_CONTROL } from "@/lib/cacheStrategy";
 
 export const dynamic = "force-dynamic";
 
@@ -33,7 +34,7 @@ export async function GET(
       status: 200,
       headers: {
         "Content-Type": res.headers.get("Content-Type") ?? "text/event-stream",
-        "Cache-Control": "no-cache, no-transform",
+        "Cache-Control": CACHE_CONTROL.stream,
         Connection: "keep-alive",
       },
     });

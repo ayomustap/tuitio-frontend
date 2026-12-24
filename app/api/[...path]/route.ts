@@ -8,6 +8,7 @@
 
 import { NextRequest, NextResponse } from "next/server";
 import { serverTimeoutMs } from "@/lib/api";
+import { CACHE_CONTROL } from "@/lib/cacheStrategy";
 
 const backendBase = () =>
   process.env.API_URL?.trim() ||
@@ -30,12 +31,15 @@ export async function GET(
     const body = await res.text();
     return new NextResponse(body, {
       status: res.status,
-      headers: { "Content-Type": res.headers.get("Content-Type") ?? "application/json" },
+      headers: {
+        "Content-Type": res.headers.get("Content-Type") ?? "application/json",
+        "Cache-Control": CACHE_CONTROL.api,
+      },
     });
   } catch {
     return NextResponse.json(
       { error: "backend unavailable" },
-      { status: 502 },
+      { status: 502, headers: { "Cache-Control": CACHE_CONTROL.api } },
     );
   }
 }

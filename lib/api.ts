@@ -134,6 +134,39 @@ export class ApiError extends Error {
   }
 }
 
+/**
+ * True when an error is the app/api proxy's "backend unavailable" signal: an
+ * {@link ApiError} with HTTP 502. The proxy (see app/api/[...path]/route.ts)
+ * returns 502 only when it cannot reach the backend at all — a cold start, a
+ * timeout, a moved tunnel. That is categorically different from the backend
+ * answering 200 with an empty list, and callers must not collapse the two into
+ * the same empty state: a 502 is retryable and should say so, an empty result
+ * is the truth. A genuine 404, a backend-emitted 5xx, or a network TypeError
+ * are deliberately not treated as this signal.
+ */
+export function isBackendUnavailable(err: unknown): boolean {
+  return err instanceof ApiError && err.status === 502;
+}
+
+/**
+ * The outcome of a data load: either the data, or a failure tagged with whether
+ * it was a backend-unavailable (502) error. Lets a server component tell a
+ * retryable outage apart from a real empty result and render the right UI,
+ * without having to catch and re-classify `ApiError` at every call site.
+ */
+export type Loaded<T> =
+  | { ok: true; data: T }
+  | { ok: false; unavailable: boolean; error: unknown };
+
+/** Runs a fetch and classifies any failure via {@link isBackendUnavailable}. */
+export async function load<T>(fn: () => Promise<T>): Promise<Loaded<T>> {
+  try {
+    return { ok: true, data: await fn() };
+  } catch (error) {
+    return { ok: false, unavailable: isBackendUnavailable(error), error };
+  }
+}
+
 /** How many times a client-side GET retries a transient failure, and the
  * backoff that spaces those retries. Tunable via NEXT_PUBLIC_API_RETRIES and
  * NEXT_PUBLIC_API_RETRY_BASE_MS; read at call time so tests can override them. */

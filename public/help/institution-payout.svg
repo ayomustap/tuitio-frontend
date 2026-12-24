@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 560" font-family="system-ui, -apple-system, Segoe UI, sans-serif">
+  <rect width="1000" height="560" fill="#0a0a0a"/>
+  <rect x="40" y="30" width="920" height="500" rx="14" fill="#111214" stroke="#2a2a2a"/>
+  <text x="80" y="95" fill="#f3f4f6" font-size="24" font-weight="600">Payout address &amp; disputes</text>
+  <rect x="80" y="120" width="805" height="110" rx="10" fill="#0f1012" stroke="#26282c"/>
+  <text x="102" y="155" fill="#f3f4f6" font-size="16" font-weight="600">Registered payout address</text>
+  <text x="102" y="184" fill="#9ca3af" font-size="12">Tuition is paid to</text>
+  <text x="252" y="184" fill="#d1d5db" font-size="12" font-family="monospace">GPAYOUTADDRESS…</text>
+  <rect x="650" y="160" width="200" height="34" rx="7" fill="#1f2937" stroke="#374151"/>
+  <text x="750" y="182" fill="#e5e7eb" font-size="12" text-anchor="middle">Copy payout address</text>
+  <text x="102" y="214" fill="#9ca3af" font-size="12">Check this address before you attest. Activity shows “Payout address rotated” after a change.</text>
+  <rect x="80" y="255" width="805" height="125" rx="10" fill="#0f1012" stroke="#26282c"/>
+  <text x="102" y="290" fill="#f3f4f6" font-size="16" font-weight="600">If a sponsor disputes a term</text>
+  <text x="102" y="318" fill="#9ca3af" font-size="13">The term is frozen. The escrow admin reviews the evidence.</text>
+  <text x="102" y="342" fill="#9ca3af" font-size="13">The admin either pays you or refunds the sponsor. Either way the term is final.</text>
+  <text x="102" y="366" fill="#9ca3af" font-size="13">You can follow the dispute on the grant page.</text>
+  <circle cx="850" cy="320" r="60" fill="none" stroke="#22c55e" stroke-width="3" stroke-dasharray="8 6"/>
+  <text x="850" y="315" fill="#22c55e" font-size="14" font-weight="600" text-anchor="middle">4. Check payout</text>
+  <text x="850" y="336" fill="#22c55e" font-size="13" text-anchor="middle">5. Watch disputes</text>
+  <rect x="80" y="405" width="805" height="85" rx="10" fill="#0f1012" stroke="#26282c"/>
+  <text x="102" y="440" fill="#f3f4f6" font-size="15" font-weight="600">Grant #7 is active</text>
+  <text x="102" y="466" fill="#9ca3af" font-size="13">You can only attest a pending term when your account is verified.</text>
+</svg>

@@ -5,13 +5,14 @@
 // status dot so a dropped-and-reconnecting stream is visible rather than silent.
 
 import type { Activity } from "@/lib/api";
+import { t } from "@/lib/i18n";
 import { ActivityFeed } from "./ActivityFeed";
 import { useActivityStream, type StreamStatus } from "./useActivityStream";
 
 const STATUS: Record<StreamStatus, { dot: string; label: string }> = {
-  connecting: { dot: "bg-amber-400", label: "Connecting…" },
-  live: { dot: "bg-emerald-400", label: "Live" },
-  reconnecting: { dot: "bg-amber-400 animate-pulse", label: "Reconnecting…" },
+  connecting: { dot: "bg-amber-400", label: t("activity.stream.connecting") },
+  live: { dot: "bg-emerald-400", label: t("activity.stream.live") },
+  reconnecting: { dot: "bg-amber-400 animate-pulse", label: t("activity.stream.reconnecting") },
 };
 
 /**

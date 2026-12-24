@@ -47,7 +47,7 @@ export function EmptyState({
             const variant = action.variant ?? (i === 0 ? "primary" : "secondary");
             const className =
               variant === "primary"
-                ? "rounded-md bg-emerald-600 px-3 py-1.5 text-xs font-medium text-white transition hover:bg-emerald-500"
+                ? "rounded-md bg-emerald-700 px-3 py-1.5 text-xs font-medium text-white transition hover:bg-emerald-800"
                 : "rounded-md border border-neutral-700 px-3 py-1.5 text-xs font-medium text-neutral-200 transition hover:border-neutral-500";
             return (
               <Link key={action.href} href={action.href} className={className}>

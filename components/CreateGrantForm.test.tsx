@@ -95,6 +95,9 @@ describe("CreateGrantForm validation", () => {
     fillForm(container, { beneficiary: STUDENT, amount: "50", terms: "3" });
     fireEvent.submit(container.querySelector("form")!);
 
+    // Submitting now opens a confirmation dialog; confirm it to run the tx.
+    fireEvent.click(await screen.findByRole("button", { name: "Confirm" }));
+
     await waitFor(() => expect(createGrant).toHaveBeenCalledOnce());
     expect(createGrant).toHaveBeenCalledWith(
       expect.objectContaining({

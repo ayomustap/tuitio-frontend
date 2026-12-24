@@ -87,7 +87,7 @@ vi.mock("@/components/WalletProvider", () => ({
 // Stateful client components import WalletProvider via a relative path; the
 // alias resolves to the same module id above.
 
-import Dashboard from "./page";
+import Dashboard from "./(dashboard)/page";
 import GrantDetail from "./grants/[id]/page";
 import AdminPage from "./admin/page";
 import InstitutionPage from "./institution/page";

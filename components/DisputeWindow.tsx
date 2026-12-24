@@ -6,6 +6,7 @@
 
 import { useEffect, useState } from "react";
 import { countdownTo } from "@/lib/format";
+import { t } from "@/lib/i18n";
 
 /**
  * Live countdown to the end of a term's dispute window.
@@ -31,20 +32,20 @@ export function DisputeWindow({ releaseAfter }: { releaseAfter: number }) {
 
   if (!releaseAfter) return null;
   if (now === null) {
-    return <span className="text-xs text-neutral-500">dispute window…</span>;
+    return <span className="text-xs text-neutral-500">{t("disputeWindow.loading")}</span>;
   }
 
   const left = countdownTo(releaseAfter, now);
   if (!left) {
     return (
-      <span className="rounded-full bg-sky-500/15 px-2 py-0.5 text-xs text-sky-300">
-        window closed — releasable
+      <span className="rounded-full bg-status-releasable-bg px-2 py-0.5 text-xs text-status-releasable">
+        {t("disputeWindow.closed")}
       </span>
     );
   }
   return (
-    <span className="rounded-full bg-amber-500/15 px-2 py-0.5 text-xs text-amber-300">
-      {left} left to dispute
+    <span className="rounded-full bg-status-attested-bg px-2 py-0.5 text-xs text-status-attested">
+      {t("disputeWindow.left", { time: left })}
     </span>
   );
 }

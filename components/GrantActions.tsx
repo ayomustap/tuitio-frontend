@@ -5,14 +5,19 @@
 // disputes or cancels, release is permissionless once the window closes, and
 // dispute resolution is admin-only.
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import Link from "next/link";
 import { useWallet, freighterSigner } from "./WalletProvider";
+import { walletErrorMessage } from "@/lib/walletErrors";
 import { TxResult } from "./TxResult";
+import { TxStatusLive } from "./TxStatusLive";
 import { DisputeWindow } from "./DisputeWindow";
+import { ConfirmModal } from "./ConfirmModal";
 import { escrowClient } from "@/lib/contracts";
 import { env } from "@/lib/env";
 import { api, type Grant, type Term } from "@/lib/api";
+import { t, tRich } from "@/lib/i18n";
+import { createTxGate } from "@/lib/txGuard";
 import { useOnlineStatus } from "@/lib/useOnlineStatus";
 
 type Pending = string | null;
@@ -30,39 +35,20 @@ export function GrantActions({ grant, terms }: { grant: Grant; terms: Term[] }) 
   const [pending, setPending] = useState<Pending>(null);
   const [error, setError] = useState<string | null>(null);
   const [txHash, setTxHash] = useState<string | null>(null);
+  const gate = useRef(createTxGate());
 
   if (grant.status !== "active") {
     return (
       <p className="text-sm text-neutral-400">
-        This grant is {grant.status}; no further actions are possible.
+        {grant.status === "completed" || grant.status === "cancelled"
+          ? t(`grantActions.closed.${grant.status}`)
+          : t("grantActions.closed.other", { status: grant.status })}
       </p>
     );
   }
 
   const currentTerm = terms[grant.next_term];
   if (!currentTerm) return null;
-
-  async function invoke(
-    name: string,
-    method: "attest_term" | "release_term" | "dispute_term" | "resolve_dispute" | "cancel_grant",
-    args: Record<string, unknown>,
-  ) {
-    if (!address) return;
-    setPending(name);
-    setError(null);
-    setTxHash(null);
-    try {
-      const client = await escrowClient(address, freighterSigner(env.networkPassphrase, address));
-      const tx = await (client as unknown as Record<string, (a: Record<string, unknown>) => Promise<{ signAndSend: () => Promise<{ sendTransactionResponse?: { hash?: string } }> }>>)[method](args);
-      const sent = await tx.signAndSend();
-      const hash = sent.sendTransactionResponse?.hash;
-      if (hash) setTxHash(hash);
-    } catch (e) {
-      setError(e instanceof Error ? e.message : "Transaction failed");
-    } finally {
-      setPending(null);
-    }
-  }
 
   const isSponsor = address === grant.sponsor;
   const isInstitution = address === grant.institution;
@@ -79,6 +65,146 @@ export function GrantActions({ grant, terms }: { grant: Grant; terms: Term[] }) 
   const button =
     "rounded-md px-3 py-1.5 text-xs font-medium transition disabled:opacity-40";
 
+  const attestArgs = {
+    grant_id: grant.grant_id,
+    term_index: currentTerm.term_index,
+  };
+  const disputeArgs = {
+    grant_id: grant.grant_id,
+    term_index: currentTerm.term_index,
+  };
+  const releaseArgs = {
+    grant_id: grant.grant_id,
+    term_index: currentTerm.term_index,
+  };
+  const cancelArgs = {
+    grant_id: grant.grant_id,
+  };
+
+  async function handleAttest() {
+    if (!address) return;
+    setPending("attest");
+    setError(null);
+    setTxHash(null);
+    try {
+      await ConfirmModal({
+        title: "Attest term",
+        text: `Attest term ${currentTerm.term_index} for grant #${grant.grant_id}? This will mark the term as attested and release funds to the institution after the dispute window closes.`,
+        onConfirm: async () => {
+          const client = await escrowClient(
+            address,
+            freighterSigner(env.networkPassphrase, address),
+          );
+          const tx = await client.attest_term(attestArgs);
+          const sent = await tx.signAndSend();
+          const hash = sent.sendTransactionResponse?.hash;
+          if (hash) setTxHash(hash);
+        },
+        onCancel: () => {
+          // User cancelled
+        },
+        disabled: pending !== null,
+      });
+      setPending(null);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Transaction failed");
+      setPending(null);
+    }
+  }
+
+  async function handleDispute() {
+    if (!address) return;
+    setPending("dispute");
+    setError(null);
+    setTxHash(null);
+    try {
+      await ConfirmModal({
+        title: "Dispute term",
+        text: `Dispute term ${currentTerm.term_index} for grant #${grant.grant_id}? This will freeze the funds and open a dispute resolution window.`,
+        onConfirm: async () => {
+          const client = await escrowClient(
+            address,
+            freighterSigner(env.networkPassphrase, address),
+          );
+          const tx = await client.dispute_term(disputeArgs);
+          const sent = await tx.signAndSend();
+          const hash = sent.sendTransactionResponse?.hash;
+          if (hash) setTxHash(hash);
+        },
+        onCancel: () => {
+          // User cancelled
+        },
+        disabled: pending !== null,
+      });
+      setPending(null);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Transaction failed");
+      setPending(null);
+    }
+  }
+
+  async function handleRelease() {
+    if (!address) return;
+    setPending("release");
+    setError(null);
+    setTxHash(null);
+    try {
+      await ConfirmModal({
+        title: "Release term",
+        text: `Release term ${currentTerm.term_index} for grant #${grant.grant_id}? The dispute window has closed and funds are owed to the institution.`,
+        onConfirm: async () => {
+          const client = await escrowClient(
+            address,
+            freighterSigner(env.networkPassphrase, address),
+          );
+          const tx = await client.release_term(releaseArgs);
+          const sent = await tx.signAndSend();
+          const hash = sent.sendTransactionResponse?.hash;
+          if (hash) setTxHash(hash);
+        },
+        onCancel: () => {
+          // User cancelled
+        },
+        disabled: pending !== null,
+      });
+      setPending(null);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Transaction failed");
+      setPending(null);
+    }
+  }
+
+  async function handleCancel() {
+    if (!address) return;
+    setPending("cancel");
+    setError(null);
+    setTxHash(null);
+    try {
+      await ConfirmModal({
+        title: "Cancel and refund",
+        text: `Cancel grant #${grant.grant_id} and refund all escrowed funds to the sponsor?`,
+        onConfirm: async () => {
+          const client = await escrowClient(
+            address,
+            freighterSigner(env.networkPassphrase, address),
+          );
+          const tx = await client.cancel_grant(cancelArgs);
+          const sent = await tx.signAndSend();
+          const hash = sent.sendTransactionResponse?.hash;
+          if (hash) setTxHash(hash);
+        },
+        onCancel: () => {
+          // User cancelled
+        },
+        disabled: pending !== null,
+      });
+      setPending(null);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Transaction failed");
+      setPending(null);
+    }
+  }
+
   return (
     <div className="space-y-3">
       {currentTerm.status === "attested" && (
@@ -88,46 +214,49 @@ export function GrantActions({ grant, terms }: { grant: Grant; terms: Term[] }) 
       <div className="flex flex-wrap gap-2">
         {canAttest && (
           <button
-            className={`${button} bg-emerald-600 text-white hover:bg-emerald-500`}
+            className={`${button} bg-emerald-700 text-white hover:bg-emerald-800`}
             disabled={pending !== null || !online}
-            onClick={() => invoke("attest", "attest_term", { grant_id: grant.grant_id, term_index: currentTerm.term_index })}
+            aria-busy={pending === "attest"}
+            onClick={handleAttest}
           >
-            {pending === "attest" ? "Signing…" : `Attest term ${currentTerm.term_index}`}
+            {pending === "attest" ? t("tx.signing") : t("grantActions.attest", { term: currentTerm.term_index })}
           </button>
         )}
         {canDispute && (
           <button
-            className={`${button} bg-red-600 text-white hover:bg-red-500`}
+            className={`${button} bg-red-700 text-white hover:bg-red-800`}
             disabled={pending !== null || !online}
-            onClick={() => invoke("dispute", "dispute_term", { grant_id: grant.grant_id, term_index: currentTerm.term_index })}
+            aria-busy={pending === "dispute"}
+            onClick={handleDispute}
           >
-            {pending === "dispute" ? "Signing…" : "Dispute this term"}
+            {pending === "dispute" ? t("tx.signing") : t("grantActions.dispute")}
           </button>
         )}
         {canRelease && (
           <button
-            className={`${button} bg-sky-600 text-white hover:bg-sky-500`}
+            className={`${button} bg-sky-700 text-white hover:bg-sky-800`}
             disabled={pending !== null || !online}
-            onClick={() => invoke("release", "release_term", { grant_id: grant.grant_id, term_index: currentTerm.term_index })}
+            aria-busy={pending === "release"}
+            onClick={handleRelease}
           >
-            {pending === "release" ? "Sending…" : `Release term ${currentTerm.term_index}`}
+            {pending === "release" ? t("tx.sending") : t("grantActions.release", { term: currentTerm.term_index })}
           </button>
         )}
         {canCancel && (
           <button
             className={`${button} border border-neutral-700 text-neutral-300 hover:bg-neutral-800`}
             disabled={pending !== null || !online}
-            onClick={() => invoke("cancel", "cancel_grant", { grant_id: grant.grant_id })}
+            aria-busy={pending === "cancel"}
+            onClick={handleCancel}
           >
-            {pending === "cancel" ? "Signing…" : "Cancel and refund"}
+            {pending === "cancel" ? t("tx.signing") : t("grantActions.cancel")}
           </button>
         )}
-
       </div>
 
       {!address && (
         <p className="text-xs text-neutral-500">
-          Connect the sponsor or institution wallet to act on this grant.
+          {t("grantActions.connect")}
         </p>
       )}
       {!online && (
@@ -137,12 +266,13 @@ export function GrantActions({ grant, terms }: { grant: Grant; terms: Term[] }) 
       )}
       {currentTerm.status === "disputed" && (
         <p className="text-xs text-neutral-500">
-          This term is disputed and its funds are frozen until the escrow admin
-          decides. If that is you, resolve it on the{" "}
-          <Link href="/admin" className="text-sky-400 underline decoration-dotted">
-            dispute resolution
-          </Link>{" "}
-          page.
+          {tRich("grantActions.disputed", {
+            link: (
+              <Link href="/admin" className="text-sky-400 underline decoration-dotted">
+                {t("grantActions.disputeLink")}
+              </Link>
+            ),
+          })}
         </p>
       )}
       {txHash && (
@@ -156,7 +286,17 @@ export function GrantActions({ grant, terms }: { grant: Grant; terms: Term[] }) 
           }}
         />
       )}
-      {error && <p className="text-xs text-red-400">{error}</p>}
+      {error &&
+        <p role="alert" className="text-xs text-red-400">{error}</p>}
+      <TxStatusLive
+        message={
+          pending !== null
+            ? "Transaction in progress. Confirm in Freighter."
+            : error
+              ? `Transaction failed: ${error}`
+              : null
+        }
+      />
     </div>
   );
 }

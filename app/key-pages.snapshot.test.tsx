@@ -106,7 +106,7 @@ vi.mock("@/lib/token", async (importOriginal) => {
   };
 });
 
-import Dashboard from "./page";
+import Dashboard from "./(dashboard)/page";
 import GrantDetail from "./grants/[id]/page";
 import PortfolioPage from "./portfolio/page";
 

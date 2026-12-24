@@ -8,6 +8,7 @@
 import { useState } from "react";
 import type { Institution } from "@/lib/api";
 import { shortAddress } from "@/lib/format";
+import { t, tCode } from "@/lib/i18n";
 import { useDebouncedValue } from "@/lib/useDebouncedValue";
 import { filterInstitutions } from "@/lib/search";
 import { EmptyState } from "./EmptyState";
@@ -48,13 +49,13 @@ export function InstitutionsList({ institutions }: { institutions: Institution[]
       <SearchInput
         value={query}
         onChange={setQuery}
-        placeholder="Search by name, country, or address…"
-        label="Search institutions"
+        placeholder={t("institutions.searchPlaceholder")}
+        label={t("institutions.searchLabel")}
       />
 
       {filtered.length === 0 ? (
         <p className="text-sm text-neutral-400">
-          No institutions match &ldquo;{debounced.trim()}&rdquo;.
+          {t("institutions.noMatch", { query: debounced.trim() })}
         </p>
       ) : (
         <VirtualList
@@ -70,26 +71,26 @@ export function InstitutionsList({ institutions }: { institutions: Institution[]
                 <span
                   className={`rounded-full px-2 py-0.5 text-xs ${STATUS_STYLE[i.status] ?? "bg-neutral-800"}`}
                 >
-                  {i.status}
+                  {tCode("institutionStatus", i.status)}
                 </span>
               </div>
               <dl className="mt-3 grid grid-cols-1 gap-2 text-xs text-neutral-400 sm:grid-cols-3">
                 <div>
-                  <dt>Address</dt>
+                  <dt>{t("institutions.address")}</dt>
                   <dd className="inline-flex items-center gap-1 font-mono text-neutral-200">
                     {shortAddress(i.address, 8)}
                     <CopyButton value={i.address} label="Copy institution address" />
                   </dd>
                 </div>
                 <div>
-                  <dt>Payout</dt>
+                  <dt>{t("institutions.payout")}</dt>
                   <dd className="inline-flex items-center gap-1 font-mono text-neutral-200">
                     {shortAddress(i.payout, 8)}
                     <CopyButton value={i.payout} label="Copy payout address" />
                   </dd>
                 </div>
                 <div>
-                  <dt>Country</dt>
+                  <dt>{t("institutions.country")}</dt>
                   <dd className="font-mono text-neutral-200">{i.country}</dd>
                 </div>
               </dl>

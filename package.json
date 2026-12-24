@@ -7,9 +7,13 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "test": "vitest run"
+    "test": "vitest run",
+    "test:memory": "playwright test e2e/memory.spec.ts",
+    "check-env": "node scripts/check-env.mjs",
+    "verify:cache": "node scripts/verify-cache-headers.mjs"
   },
   "dependencies": {
+    "@sentry/nextjs": "^11.29.0",
     "@stellar/freighter-api": "^6.0.1",
     "@stellar/stellar-sdk": "^17.0.1",
     "next": "16.5.3",
@@ -17,6 +21,7 @@
     "react-dom": "19.2.8"
   },
   "devDependencies": {
+    "@playwright/test": "^1.66.1",
     "@tailwindcss/postcss": "^4",
     "@testing-library/dom": "^10.4.2",
     "@testing-library/react": "^16.3.3",

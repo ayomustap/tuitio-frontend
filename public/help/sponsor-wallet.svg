@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 560" font-family="system-ui, -apple-system, Segoe UI, sans-serif">
+  <rect width="1000" height="560" fill="#0a0a0a"/>
+  <rect x="40" y="30" width="920" height="500" rx="14" fill="#111214" stroke="#2a2a2a"/>
+  <rect x="40" y="30" width="920" height="56" rx="14" fill="#16171a"/>
+  <circle cx="70" cy="58" r="6" fill="#ef4444"/><circle cx="92" cy="58" r="6" fill="#eab308"/><circle cx="114" cy="58" r="6" fill="#22c55e"/>
+  <text x="140" y="64" fill="#9ca3af" font-size="15">tuitio-frontend.vercel.app</text>
+  <text x="80" y="135" fill="#f3f4f6" font-size="26" font-weight="700">Tuitio</text>
+  <text x="315" y="133" fill="#9ca3af" font-size="15">Dashboard</text>
+  <text x="405" y="133" fill="#9ca3af" font-size="15">Institutions</text>
+  <text x="505" y="133" fill="#9ca3af" font-size="15">Fund a grant</text>
+  <text x="600" y="133" fill="#9ca3af" font-size="15">My grants</text>
+  <rect x="690" y="110" width="230" height="40" rx="8" fill="#ffffff"/>
+  <text x="805" y="136" fill="#0a0a0a" font-size="15" font-weight="600" text-anchor="middle">Connect Freighter</text>
+  <circle cx="805" cy="130" r="62" fill="none" stroke="#22c55e" stroke-width="3" stroke-dasharray="8 6"/>
+  <text x="805" y="210" fill="#22c55e" font-size="14" text-anchor="middle">1. Click Connect Freighter</text>
+  <rect x="340" y="245" width="320" height="230" rx="12" fill="#18191c" stroke="#3a3a3a"/>
+  <text x="365" y="282" fill="#f3f4f6" font-size="17" font-weight="600">Freighter</text>
+  <rect x="365" y="302" width="270" height="36" rx="6" fill="#0f1012" stroke="#2d2f33"/>
+  <text x="380" y="325" fill="#d1d5db" font-size="14">Network: Stellar Testnet</text>
+  <rect x="365" y="350" width="270" height="36" rx="6" fill="#0f1012" stroke="#2d2f33"/>
+  <text x="380" y="373" fill="#d1d5db" font-size="14">Site: tuitio-frontend.vercel.app</text>
+  <rect x="365" y="406" width="270" height="40" rx="7" fill="#2563eb"/>
+  <text x="500" y="432" fill="#ffffff" font-size="15" font-weight="600" text-anchor="middle">Connect</text>
+  <text x="500" y="510" fill="#9ca3af" font-size="14" text-anchor="middle">Approve the connection in the Freighter extension.</text>
+</svg>

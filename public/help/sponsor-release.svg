@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 560" font-family="system-ui, -apple-system, Segoe UI, sans-serif">
+  <rect width="1000" height="560" fill="#0a0a0a"/>
+  <rect x="40" y="30" width="920" height="500" rx="14" fill="#111214" stroke="#2a2a2a"/>
+  <text x="80" y="95" fill="#f3f4f6" font-size="24" font-weight="600">Dashboard — settlement queue</text>
+  <rect x="80" y="125" width="805" height="150" rx="10" fill="#0f1012" stroke="#26282c"/>
+  <text x="102" y="160" fill="#f3f4f6" font-size="16" font-weight="600">Ready to settle (1)</text>
+  <text x="102" y="188" fill="#9ca3af" font-size="13">Grant #7, term 1 — window closed, funds can now be released.</text>
+  <rect x="102" y="212" width="170" height="36" rx="7" fill="#0284c7"/>
+  <text x="187" y="235" fill="#ffffff" font-size="13" font-weight="600" text-anchor="middle">Release all due (1)</text>
+  <text x="292" y="235" fill="#9ca3af" font-size="12">Anyone can submit this release. It pays the institution.</text>
+  <circle cx="790" cy="190" r="70" fill="none" stroke="#22c55e" stroke-width="3" stroke-dasharray="8 6"/>
+  <text x="790" y="185" fill="#22c55e" font-size="14" font-weight="600" text-anchor="middle">4. Release</text>
+  <text x="790" y="206" fill="#22c55e" font-size="13" text-anchor="middle">after the window</text>
+  <rect x="80" y="305" width="805" height="200" rx="10" fill="#0f1012" stroke="#26282c"/>
+  <text x="102" y="340" fill="#f3f4f6" font-size="16" font-weight="600">Term timeline</text>
+  <circle cx="125" cy="380" r="8" fill="#22c55e"/><text x="148" y="385" fill="#d1d5db" font-size="13">Term 0 — Released to institution</text>
+  <circle cx="125" cy="420" r="8" fill="#38bdf8"/><text x="148" y="425" fill="#d1d5db" font-size="13">Term 1 — Attested, dispute window closed, ready to release</text>
+  <circle cx="125" cy="460" r="8" fill="#6b7280"/><text x="148" y="465" fill="#9ca3af" font-size="13">Term 2 — Pending</text>
+</svg>

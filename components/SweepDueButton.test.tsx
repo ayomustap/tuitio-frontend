@@ -105,8 +105,10 @@ describe("SweepDueButton multi-batch sweep", () => {
     fireEvent.click(screen.getByRole("button", { name: "Release all due (45)" }));
 
     await waitFor(() => {
+      // The raw "declined to sign" error is mapped to a friendlier,
+      // user-facing message by lib/walletErrors before it is displayed.
       expect(container.textContent).toContain(
-        "Freighter declined to sign the transaction",
+        "You rejected the signature request. No transaction was sent.",
       );
     });
     expect(container.textContent).toContain(

@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { probeBackend } from "@/lib/health";
+import { t } from "@/lib/i18n";
 import { useOnlineStatus } from "@/lib/useOnlineStatus";
 
 const POLL_MS = 5000;
@@ -68,8 +69,7 @@ export function BackendStatus() {
       aria-live="polite"
       className="border-b border-amber-500/30 bg-amber-500/10 px-6 py-2 text-center text-sm text-amber-200"
     >
-      The demo backend is waking up — it sleeps when idle on the free tier.
-      Live data will appear here automatically in a few seconds.
+      {t("backend.waking")}
     </div>
   );
 }

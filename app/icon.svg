@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <style>
+    .tile { fill: #0a0a0a }
+    .mark { fill: #22c55e }
+    @media (prefers-color-scheme: light) {
+      .tile { fill: #ffffff }
+      .mark { fill: #15803d }
+    }
+  </style>
+  <rect class="tile" width="64" height="64" rx="12"/>
+  <rect class="mark" x="17" y="11" width="30" height="42" rx="5"/>
+  <rect class="tile" x="25" y="29" width="14" height="24" rx="2"/>
+</svg>

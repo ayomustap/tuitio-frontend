@@ -37,17 +37,21 @@ describe("visibleNavItems", () => {
   it("shows only baseline links for a connected wallet with no role", () => {
     expect(labels(visibleNavItems(roles()))).toEqual([
       "Dashboard",
+      "Analytics",
       "Institutions",
       "Fund a grant",
+      "Help",
     ]);
   });
 
   it("adds the sponsor links for a sponsor", () => {
     expect(labels(visibleNavItems(roles("sponsor")))).toEqual([
       "Dashboard",
+      "Analytics",
       "Institutions",
       "Fund a grant",
       "My grants",
+      "Help",
     ]);
   });
 
@@ -65,11 +69,13 @@ describe("visibleNavItems", () => {
     const seen = labels(visibleNavItems(roles("sponsor", "institution", "admin")));
     expect(seen).toEqual([
       "Dashboard",
+      "Analytics",
       "Institutions",
       "Fund a grant",
       "My grants",
       "Institution",
       "Disputes",
+      "Help",
     ]);
   });
 

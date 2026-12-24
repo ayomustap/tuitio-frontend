@@ -18,10 +18,17 @@ yarn-debug.log*
 yarn-error.log*
 .pnpm-debug.log*
 
-# env files
+# env files — keep tracked environment configs and examples, ignore local secrets
 .env*
 !.env.example
+!.env.local.example
+!.env.staging
+!.env.production
 
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# playwright
+/test-results/
+/playwright-report/

@@ -17,6 +17,8 @@ import {
   type GrantSortOrder,
 } from "@/lib/grantQuery";
 import { GrantRowView } from "./GrantRowView";
+import { GrantComparison } from "./GrantComparison";
+import { MAX_COMPARE, MIN_COMPARE, toggleSelection } from "@/lib/grantCompare";
 import { SearchInput } from "./SearchInput";
 import { useTokenMetadata } from "./useTokenMetadata";
 import { VirtualList } from "./VirtualList";
@@ -36,6 +38,8 @@ export function GrantsList({ initialGrants }: { initialGrants: Grant[] }) {
   const [grants, setGrants] = useState(initialGrants);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [selected, setSelected] = useState<number[]>([]);
+  const [comparing, setComparing] = useState(false);
 
   const debouncedSearch = useDebouncedValue(search, 300);
   const debouncedSponsor = useDebouncedValue(sponsor, 300);
@@ -85,6 +89,8 @@ export function GrantsList({ initialGrants }: { initialGrants: Grant[] }) {
     };
   }, [debouncedSponsor, debouncedInstitution, status, order]);
 
+  // Compare only grants still in the list (filters can drop a ticked one).
+  const compared = grants.filter((g) => selected.includes(g.grant_id));
   const visible = grants.filter((g) => grantMatches(g, debouncedSearch));
   const hasFilters = Boolean(
     search.trim() || sponsor.trim() || institution.trim() || status,
@@ -148,6 +154,21 @@ export function GrantsList({ initialGrants }: { initialGrants: Grant[] }) {
 
       {error && <p className="text-sm text-red-400">{error}</p>}
 
+      <div className="flex items-center gap-3 text-xs text-neutral-400">
+        <button
+          type="button"
+          disabled={compared.length < MIN_COMPARE}
+          onClick={() => setComparing(true)}
+          className="rounded-md border border-neutral-700 px-3 py-1.5 text-neutral-200 disabled:opacity-50"
+        >
+          Compare selected ({compared.length})
+        </button>
+        <span>Tick {MIN_COMPARE}–{MAX_COMPARE} grants to compare them side by side.</span>
+      </div>
+      {comparing && compared.length >= MIN_COMPARE && (
+        <GrantComparison grants={compared} onClose={() => setComparing(false)} />
+      )}
+
       {visible.length === 0 ? (
         <p className="text-sm text-neutral-400">
           {debouncedSearch.trim()
@@ -163,7 +184,20 @@ export function GrantsList({ initialGrants }: { initialGrants: Grant[] }) {
           maxHeight={720}
           className="space-y-3"
           getKey={(g) => g.grant_id}
-          renderItem={(g) => <GrantItem grant={g} />}
+          renderItem={(g) => (
+            <div className="flex items-start gap-2">
+              <input
+                type="checkbox"
+                aria-label={`Select grant #${g.grant_id} to compare`}
+                checked={selected.includes(g.grant_id)}
+                onChange={() => setSelected((cur) => toggleSelection(cur, g.grant_id))}
+                className="mt-5"
+              />
+              <div className="min-w-0 flex-1">
+                <GrantItem grant={g} />
+              </div>
+            </div>
+          )}
         />
       )}
     </div>

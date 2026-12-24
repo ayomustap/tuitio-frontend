@@ -18,6 +18,7 @@ import {
   txPollDelay,
   TX_CONFIRM_DEADLINE_MS,
 } from "@/lib/txStatus";
+import { t } from "@/lib/i18n";
 
 /** Small inline spinner shown while a transaction is still pending. */
 function Spinner() {
@@ -48,10 +49,12 @@ export function TxResult({
   onIndexed?: () => void;
 }) {
   const [phase, setPhase] = useState<TxPhase>("pending");
+  const liveRegionId = `tx-result-${hash.slice(0, 8)}`;
 
   useEffect(() => {
     if (!confirm) return;
     let cancelled = false;
+    let timer: ReturnType<typeof setTimeout> | undefined;
     const start = Date.now();
     let attempt = 0;
 
@@ -74,13 +77,15 @@ export function TxResult({
       if (isTerminalPhase(next)) return;
 
       attempt += 1;
-      setTimeout(tick, txPollDelay(attempt));
+      timer = setTimeout(tick, txPollDelay(attempt));
     };
 
-    const id = setTimeout(tick, txPollDelay(1));
+    // Track every rescheduled timer so unmounting clears the pending poll
+    // instead of leaking it until the next tick fires (#146).
+    timer = setTimeout(tick, txPollDelay(1));
     return () => {
       cancelled = true;
-      clearTimeout(id);
+      if (timer) clearTimeout(timer);
     };
   }, [hash, confirm, onIndexed]);
 
@@ -92,10 +97,23 @@ export function TxResult({
 
   return (
     <div className="space-y-1 text-xs">
-      <p className={`flex items-center gap-2 ${tone}`}>
+      <p
+        role="status"
+        aria-live="polite"
+        aria-atomic="true"
+        className={`flex items-center gap-2 ${tone}`}
+      >
         {phase === "pending" && <Spinner />}
         {phaseMessage(phase)}
       </p>
+      <div
+        aria-live="polite"
+        aria-atomic="true"
+        className="sr-only"
+        id={liveRegionId}
+      >
+        {phaseMessage(phase)}
+      </div>
       <div className="flex items-center gap-2">
         <a
           href={explorerTxUrl(hash)}
@@ -103,7 +121,7 @@ export function TxResult({
           rel="noreferrer"
           className="font-mono text-sky-400 underline decoration-dotted hover:text-sky-300"
         >
-          {hash.slice(0, 16)}… view on explorer
+          {t("tx.viewOnExplorer", { hash: hash.slice(0, 16) })}
         </a>
         <CopyButton value={hash} label="Copy transaction hash" />
       </div>

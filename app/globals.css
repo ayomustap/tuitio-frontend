@@ -5,11 +5,60 @@
   --foreground: #ededed;
 }
 
+/*
+ * Term status colours. Every text/background pair is at least 4.5:1 (WCAG AA
+ * for small text); lib/statusColors.test.ts enforces it. The app is dark today,
+ * so the dark set is the default. The light set applies under
+ * data-theme="light" rather than following the operating system, because the
+ * rest of the page does not yet switch with it.
+ */
+:root {
+  --status-pending: #d4d4d4;
+  --status-pending-bg: #262626;
+  --status-attested: #fcd34d;
+  --status-attested-bg: #33240a;
+  --status-disputed: #fca5a5;
+  --status-disputed-bg: #361315;
+  --status-released: #6ee7b7;
+  --status-released-bg: #0a2a1f;
+  --status-refunded: #7dd3fc;
+  --status-refunded-bg: #0a2535;
+  --status-releasable: #7dd3fc;
+  --status-releasable-bg: #0a2535;
+}
+
+[data-theme="light"] {
+  --status-pending: #404040;
+  --status-pending-bg: #e5e5e5;
+  --status-attested: #92400e;
+  --status-attested-bg: #fef3c7;
+  --status-disputed: #991b1b;
+  --status-disputed-bg: #fee2e2;
+  --status-released: #065f46;
+  --status-released-bg: #d1fae5;
+  --status-refunded: #075985;
+  --status-refunded-bg: #e0f2fe;
+  --status-releasable: #075985;
+  --status-releasable-bg: #e0f2fe;
+}
+
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
+  --color-status-pending: var(--status-pending);
+  --color-status-pending-bg: var(--status-pending-bg);
+  --color-status-attested: var(--status-attested);
+  --color-status-attested-bg: var(--status-attested-bg);
+  --color-status-disputed: var(--status-disputed);
+  --color-status-disputed-bg: var(--status-disputed-bg);
+  --color-status-released: var(--status-released);
+  --color-status-released-bg: var(--status-released-bg);
+  --color-status-refunded: var(--status-refunded);
+  --color-status-refunded-bg: var(--status-refunded-bg);
+  --color-status-releasable: var(--status-releasable);
+  --color-status-releasable-bg: var(--status-releasable-bg);
 }
 
 body {
